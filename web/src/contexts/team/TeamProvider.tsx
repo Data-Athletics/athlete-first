@@ -62,8 +62,16 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   >(null)
   const loadedUserId = useRef<number | null>(null)
   const lastTeamPageLoad = useRef<string | null>(null)
+  const selectedTeamIdRef = useRef<number | null>(null)
 
   const setTeam = (selectedTeam: Team | null) => {
+    // Clear team-scoped athlete state before the next team's memberships load.
+    setApprovedTeamMemberships([])
+    setApprovedTeamMembershipsOptions([])
+    setRequestedTeamMemberships([])
+    setRequestedTeamMembershipsOptions([])
+    setTeamMembershipState(null)
+    selectedTeamIdRef.current = selectedTeam?.id ?? null
     setTeamState(selectedTeam)
     if (!user) return
 
@@ -76,7 +84,6 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(selectedTeamStorageKey(user.id))
     }
 
-    setTeamMembershipState(null)
     localStorage.removeItem(selectedMembershipStorageKey(user.id))
   }
 
@@ -96,9 +103,12 @@ export function TeamProvider({ children }: { children: ReactNode }) {
 
   const getTeamMemberships = async () => {
     if (team) {
+      const requestedTeamId = team.id
       const { data } = await api.get<TeamMember[]>(
-        `/team/teams/${team.id}/memberships`
+        `/team/teams/${requestedTeamId}/memberships`
       )
+      if (selectedTeamIdRef.current !== requestedTeamId) return
+
       const athleteMemberships = data.filter(
         (membership) => membership.role === 'athlete'
       )
@@ -280,7 +290,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     setLoading(true)
     setDataSharingLoading(true)
     setDataSharingRequestKey(user ? `${user.id}:${location.key}` : null)
-    const { data } = await api.get<MyTeamsResponse>('/team/teams/me')
+    const { data } = await api.get<MyTeamsResponse>('/team/teams')
     const approvedTeams = data
       .filter(({ membership }) => membership.status === 'approved')
       .map(({ id, name }) => ({ id, name }))
@@ -297,6 +307,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     )
     const savedTeam =
       approvedTeams.find((candidate) => candidate.id === savedTeamId) ?? null
+    selectedTeamIdRef.current = savedTeam?.id ?? null
     setTeamState(savedTeam)
     void loadTeamMembershipRequests(approvedTeams, data).catch((error) =>
       console.error('Failed to load team requests:', error)
@@ -397,7 +408,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   }, [requestedTeamMemberships])
 
   useEffect(() => {
-    if (team) {
+    if (team && user?.is_staff) {
       void getTeamMemberships()
         .catch((error) =>
           console.error('Failed to load team memberships:', error)
