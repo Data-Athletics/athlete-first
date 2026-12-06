@@ -1,4 +1,10 @@
-.PHONY: dev run build test prod clean demo-reset
+.PHONY: dev run build test prod clean demo-reset setup seed
+
+SEED_BIOMETRICS_DIR := seed_data/biometrics
+SEED_BIOMETRICS := $(SEED_BIOMETRICS_DIR)/player1.csv \
+	$(SEED_BIOMETRICS_DIR)/player2.csv \
+	$(SEED_BIOMETRICS_DIR)/player3.csv \
+	$(SEED_BIOMETRICS_DIR)/player4.csv
 
 build:
 	docker compose build
@@ -8,9 +14,16 @@ run:
 
 dev: build run
 
+# Generate local-only biometric CSVs required by the demo seed.
+setup: $(SEED_BIOMETRICS)
+
+$(SEED_BIOMETRICS_DIR)/player%.csv: utilities/generate_biometrics.py
+	mkdir -p $(dir $@)
+	uv run python $< --output $@ --seed $$((20261028 + $*))
+
 # Seeds two teams with a shared coach, a Team Alpha-only coach, three Team
 # Alpha player memberships, and two Team Beta player memberships.
-seed:
+seed: setup
 	docker compose run --rm athlete-first sh -c "\
 		bash /scripts/wait-for-db.sh && \
 		uv run python app/cli.py init && \
@@ -22,14 +35,14 @@ seed:
 		uv run python app/cli.py create-user --username coach2@email.com --name 'Assistant Coach' --password changeme --staff && \
 		uv run python app/cli.py create-team --name 'Team Alpha' && \
 		uv run python app/cli.py create-team --name 'Team Beta' && \
-		uv run python app/cli.py create-membership --user-id 1 --team-id 1 --role athlete --status approve && \
-		uv run python app/cli.py create-membership --user-id 2 --team-id 2 --role athlete --status approve && \
-		uv run python app/cli.py create-membership --user-id 5 --team-id 1 --role athlete --status approve && \
-		uv run python app/cli.py create-membership --user-id 5 --team-id 2 --role athlete --status approve && \
-		uv run python app/cli.py create-membership --user-id 4 --team-id 1 --role coach --status approve && \
-		uv run python app/cli.py create-membership --user-id 4 --team-id 2 --role coach --status approve && \
-		uv run python app/cli.py create-membership --user-id 6 --team-id 1 --role coach --status approve && \
-		uv run python app/cli.py create-membership --user-id 3 --team-id 1 --role athlete --status approve && \
+		uv run python app/cli.py create-membership --user-id 1 --team-id 1 --role athlete --status approved && \
+		uv run python app/cli.py create-membership --user-id 2 --team-id 2 --role athlete --status approved && \
+		uv run python app/cli.py create-membership --user-id 5 --team-id 1 --role athlete --status approved && \
+		uv run python app/cli.py create-membership --user-id 5 --team-id 2 --role athlete --status approved && \
+		uv run python app/cli.py create-membership --user-id 4 --team-id 1 --role coach --status approved && \
+		uv run python app/cli.py create-membership --user-id 4 --team-id 2 --role coach --status approved && \
+		uv run python app/cli.py create-membership --user-id 6 --team-id 1 --role coach --status approved && \
+		uv run python app/cli.py create-membership --user-id 3 --team-id 1 --role athlete --status approved && \
 		uv run python app/cli.py upload-biometrics --user-id 1 --file seed_data/biometrics/player1.csv && \
 		uv run python app/cli.py upload-biometrics --user-id 2 --file seed_data/biometrics/player2.csv && \
 		uv run python app/cli.py upload-biometrics --user-id 3 --file seed_data/biometrics/player3.csv && \

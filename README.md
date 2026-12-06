@@ -12,6 +12,15 @@ Ensure docker is downloaded and running
 
 To run development setup: make dev
 
+To generate the local-only biometric CSVs used by the demo seed:
+
+```bash
+make setup
+```
+
+The `seed_data/` directory is generated locally and ignored by git. `make seed`
+also runs this setup step automatically when any of the files are missing.
+
 To load the demo teams, metric requirements, consent states, and 30 days of
 biometric data for each seeded player:
 
