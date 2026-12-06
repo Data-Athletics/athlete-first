@@ -1,81 +1,87 @@
-import type React from "react";
-import { useEffect, useRef, useState } from "react";
-import type { SingleValue } from "react-select";
-import { useNavigate } from "react-router-dom";
-import MetricSquare from "../components/MetricSquare";
-import SelectInput from "../components/SelectInput";
-import TeamNavButton from "../components/TeamNavButton";
-import { useBiometrics } from "../contexts/biometrics/BiometricsContext";
-import { useTeam } from "../contexts/team/TeamContext";
-import { useUser } from "../contexts/user/UserContext";
-import Nav from "../Nav";
-import type { GraphData, MetricSnapshot } from "../types/Biometrics";
-import type { Option } from "../types/Team";
-import { alertUser } from "../utils/alerts";
-import { formatMetricValue } from "../utils/metric";
-import "./Dashboard.css";
+import type React from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import type { SingleValue } from 'react-select'
+import MetricSquare from '../components/MetricSquare'
+import SelectInput from '../components/SelectInput'
+import TeamNavButton from '../components/TeamNavButton'
+import { useBiometrics } from '../contexts/biometrics/BiometricsContext'
+import { useTeam } from '../contexts/team/TeamContext'
+import { useUser } from '../contexts/user/UserContext'
+import Nav from '../Nav'
+import type { GraphData, MetricSnapshot } from '../types/Biometrics'
+import type { Option } from '../types/Team'
+import { alertUser } from '../utils/alerts'
+import { formatMetricValue } from '../utils/metric'
+import './Dashboard.css'
 
 const METRIC_DEFINITIONS = [
   {
-    key: "calories",
-    categoryLabel: "Calories",
-    title: "Per-day Average Calories",
-    unit: "kcal/day",
-    description: "Estimated energy burned each day. It can help athletes and coaches compare fueling needs with training load.",
-    type: "graph",
+    key: 'calories',
+    categoryLabel: 'Calories',
+    title: 'Per-day Average Calories',
+    unit: 'kcal/day',
+    description:
+      'Estimated energy burned each day. It can help athletes and coaches compare fueling needs with training load.',
+    type: 'graph',
   },
   {
-    key: "hrv",
-    categoryLabel: "HRV",
-    title: "HRV Deviation",
-    unit: "ms",
-    description: "The change in heart-rate variability from the athlete's usual baseline. It can provide context about recovery and stress.",
-    type: "text",
+    key: 'hrv',
+    categoryLabel: 'HRV',
+    title: 'HRV Deviation',
+    unit: 'ms',
+    description:
+      "The change in heart-rate variability from the athlete's usual baseline. It can provide context about recovery and stress.",
+    type: 'text',
   },
   {
-    key: "rhr",
-    categoryLabel: "RHR",
-    title: "RHR Deviation",
-    unit: "bpm",
-    description: "The change in resting heart rate from baseline. It can help identify changes in recovery, fatigue, or readiness.",
-    type: "text",
+    key: 'rhr',
+    categoryLabel: 'RHR',
+    title: 'RHR Deviation',
+    unit: 'bpm',
+    description:
+      'The change in resting heart rate from baseline. It can help identify changes in recovery, fatigue, or readiness.',
+    type: 'text',
   },
   {
-    key: "respiratoryRate",
-    categoryLabel: "Respiratory rate",
-    title: "Respiratory Rate Deviation",
-    unit: "breaths/min",
-    description: "The change in breathing rate from baseline. It can add useful context when monitoring recovery or wellness trends.",
-    type: "text",
+    key: 'respiratoryRate',
+    categoryLabel: 'Respiratory rate',
+    title: 'Respiratory Rate Deviation',
+    unit: 'breaths/min',
+    description:
+      'The change in breathing rate from baseline. It can add useful context when monitoring recovery or wellness trends.',
+    type: 'text',
   },
   {
-    key: "effort",
-    categoryLabel: "Effort",
-    title: "Per-day Average Effort",
-    unit: "strain",
-    description: "An estimate of daily exertion or strain. It can help coaches understand training load and plan recovery.",
-    type: "graph",
+    key: 'effort',
+    categoryLabel: 'Effort',
+    title: 'Per-day Average Effort',
+    unit: 'strain',
+    description:
+      'An estimate of daily exertion or strain. It can help coaches understand training load and plan recovery.',
+    type: 'graph',
   },
   {
-    key: "bpm",
-    categoryLabel: "BPM",
-    title: "Per-day Average BPM",
-    unit: "bpm",
-    description: "Average beats per minute across the day. It can help show cardiovascular workload and changes in activity intensity.",
-    type: "graph",
+    key: 'bpm',
+    categoryLabel: 'BPM',
+    title: 'Per-day Average BPM',
+    unit: 'bpm',
+    description:
+      'Average beats per minute across the day. It can help show cardiovascular workload and changes in activity intensity.',
+    type: 'graph',
   },
-] as const;
+] as const
 
-type MetricKey = (typeof METRIC_DEFINITIONS)[number]["key"];
+type MetricKey = (typeof METRIC_DEFINITIONS)[number]['key']
 
 interface PlayerMetricRow {
-  id: number;
-  name: string;
-  snapshot: MetricSnapshot;
+  id: number
+  name: string
+  snapshot: MetricSnapshot
 }
 
 const Dashboard: React.FC = () => {
-  const { user, logout } = useUser();
+  const { user, logout } = useUser()
   const {
     loading: metricsLoading,
     metricsRefreshing,
@@ -90,7 +96,7 @@ const Dashboard: React.FC = () => {
     getMetricsSnapshot,
     getMetrics,
     clearMetrics,
-  } = useBiometrics();
+  } = useBiometrics()
   const {
     loading: teamLoading,
     teams,
@@ -103,148 +109,144 @@ const Dashboard: React.FC = () => {
     setTeamMembership,
     dataSharingLoading,
     ownDataSharingBlocked,
-  } = useTeam();
-  const navigate = useNavigate();
+  } = useTeam()
+  const navigate = useNavigate()
 
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState(false)
   const [visibleMetricKeys, setVisibleMetricKeys] = useState<MetricKey[]>(
-    METRIC_DEFINITIONS.map(({ key }) => key),
-  );
+    METRIC_DEFINITIONS.map(({ key }) => key)
+  )
   const [allPlayerMetricsState, setAllPlayerMetricsState] = useState<{
-    requestKey: string;
-    rows: PlayerMetricRow[];
-  } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const metricUserId = user?.is_staff
-    ? teamMembership?.user_id
-    : user?.id;
+    requestKey: string
+    rows: PlayerMetricRow[]
+  } | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const metricUserId = user?.is_staff ? teamMembership?.user_id : user?.id
 
   const handleTeamChange = (option: SingleValue<Option>) => {
     setTeam(
-      teams.find((candidate) => candidate.id === Number(option?.value)) ?? null,
-    );
+      teams.find((candidate) => candidate.id === Number(option?.value)) ?? null
+    )
     if (user?.is_staff) {
-      setTeamMembership(null);
-      clearMetrics();
+      setTeamMembership(null)
+      clearMetrics()
     }
-  };
+  }
 
   const handleMembershipChange = (option: SingleValue<Option>) => {
-    if (!option || option.value === "all") {
-      setTeamMembership(null);
-      clearMetrics();
-      return;
+    if (!option || option.value === 'all') {
+      setTeamMembership(null)
+      clearMetrics()
+      return
     }
 
     const membership = approvedTeamMemberships.find(
-      (candidate) => candidate.id === Number(option.value),
-    );
-    setTeamMembership(membership ?? null);
-  };
+      (candidate) => candidate.id === Number(option.value)
+    )
+    setTeamMembership(membership ?? null)
+  }
 
   useEffect(() => {
     if (user?.is_staff && teamMembership) {
-      void getMetrics(teamMembership.user_id);
+      void getMetrics(teamMembership.user_id)
     }
-  }, [
-    teamMembership?.user_id,
-    user?.is_staff,
-  ]);
+  }, [teamMembership?.user_id, user?.is_staff, getMetrics, teamMembership])
 
   useEffect(() => {
     if (!user?.is_staff || !team || teamMembership) {
-      return;
+      return
     }
 
     if (approvedTeamMemberships.length === 0) {
-      return;
+      return
     }
 
-    let cancelled = false;
+    let cancelled = false
     const requestKey = `${team.id}:${approvedTeamMemberships
       .map(({ id }) => id)
-      .join(",")}`;
+      .join(',')}`
 
     void Promise.all(
       approvedTeamMemberships.map(async (membership) => ({
         id: membership.id,
         name: membership.name,
         snapshot: await getMetricsSnapshot(membership.user_id),
-      })),
+      }))
     )
       .then((rows) => {
-        if (!cancelled) setAllPlayerMetricsState({ requestKey, rows });
+        if (!cancelled) setAllPlayerMetricsState({ requestKey, rows })
       })
       .catch((error) => {
         if (!cancelled) {
-          console.error("Failed to load all player metrics:", error);
-          setAllPlayerMetricsState({ requestKey, rows: [] });
+          console.error('Failed to load all player metrics:', error)
+          setAllPlayerMetricsState({ requestKey, rows: [] })
         }
-      });
+      })
 
     return () => {
-      cancelled = true;
-    };
+      cancelled = true
+    }
   }, [
     approvedTeamMemberships,
     team?.id,
     teamMembership?.id,
     user?.is_staff,
-  ]);
+    getMetricsSnapshot,
+    team,
+    teamMembership,
+  ])
 
   const allPlayerMetricsRequestKey =
     team && !teamMembership
-      ? `${team.id}:${approvedTeamMemberships.map(({ id }) => id).join(",")}`
-      : null;
+      ? `${team.id}:${approvedTeamMemberships.map(({ id }) => id).join(',')}`
+      : null
   const allPlayerMetricsLoading =
     Boolean(allPlayerMetricsRequestKey) &&
     approvedTeamMemberships.length > 0 &&
-    allPlayerMetricsState?.requestKey !== allPlayerMetricsRequestKey;
+    allPlayerMetricsState?.requestKey !== allPlayerMetricsRequestKey
   const allPlayerMetrics =
     allPlayerMetricsState?.requestKey === allPlayerMetricsRequestKey
       ? allPlayerMetricsState.rows
-      : [];
+      : []
 
   const toggleMetric = (key: MetricKey) => {
     setVisibleMetricKeys((current) =>
       current.includes(key)
         ? current.filter((currentKey) => currentKey !== key)
-        : [...current, key],
-    );
-  };
+        : [...current, key]
+    )
+  }
 
   const handleUploadChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUploading(true);
+    setUploading(true)
     try {
       if (!user) {
-        throw new Error("No user is logged in at this time");
+        throw new Error('No user is logged in at this time')
       }
 
-      const files = e.target.files;
+      const files = e.target.files
       if (!files || files.length !== 1) {
-        throw new Error("Can only upload one CSV file at a time.");
+        throw new Error('Can only upload one CSV file at a time.')
       }
 
-      const file = files[0];
-      if (!file.name.toLowerCase().endsWith(".csv")) {
-        throw new Error("File chosen must be a CSV file.");
+      const file = files[0]
+      if (!file.name.toLowerCase().endsWith('.csv')) {
+        throw new Error('File chosen must be a CSV file.')
       }
 
-      const metricUserId = user.is_staff
-        ? teamMembership?.user_id
-        : user.id;
+      const metricUserId = user.is_staff ? teamMembership?.user_id : user.id
       if (!metricUserId) {
-        throw new Error("Select a player before uploading biometrics.");
+        throw new Error('Select a player before uploading biometrics.')
       }
 
-      const response = await uploadCsv(file, metricUserId);
-      await getMetrics(metricUserId);
-      alertUser(response.detail);
+      const response = await uploadCsv(file, metricUserId)
+      await getMetrics(metricUserId)
+      alertUser(response.detail)
     } catch (error) {
-      alertUser(error instanceof Error ? error.message : String(error));
+      alertUser(error instanceof Error ? error.message : String(error))
     }
-    setUploading(false);
-  };
+    setUploading(false)
+  }
 
   if (teamLoading || dataSharingLoading) {
     return (
@@ -252,7 +254,7 @@ const Dashboard: React.FC = () => {
         <Nav>
           <div className="nav-button-container">
             <TeamNavButton />
-            <button onClick={() => navigate("/profile")}>Profile</button>
+            <button onClick={() => navigate('/profile')}>Profile</button>
             <button onClick={logout}>Log out</button>
           </div>
         </Nav>
@@ -260,7 +262,7 @@ const Dashboard: React.FC = () => {
           <p>Loading...</p>
         </div>
       </>
-    );
+    )
   }
 
   return (
@@ -291,14 +293,14 @@ const Dashboard: React.FC = () => {
                       value: String(teamMembership.id),
                       label: teamMembership.name,
                     }
-                  : { value: "all", label: "All" }
+                  : { value: 'all', label: 'All' }
               }
               onChange={handleMembershipChange}
               placeholder="Select athlete..."
             />
           )}
           <TeamNavButton />
-          <button onClick={() => navigate("/profile")}>Profile</button>
+          <button onClick={() => navigate('/profile')}>Profile</button>
           <button onClick={logout}>Log out</button>
         </div>
       </Nav>
@@ -314,8 +316,8 @@ const Dashboard: React.FC = () => {
                   <button
                     className={`metric-category-toggle${
                       visibleMetricKeys.includes(definition.key)
-                        ? " is-selected"
-                        : ""
+                        ? ' is-selected'
+                        : ''
                     }`}
                     key={definition.key}
                     type="button"
@@ -331,15 +333,15 @@ const Dashboard: React.FC = () => {
             <div className="metrics-refresh-controls">
               <span
                 className={`metrics-refresh-status${
-                  metricsRefreshing ? " is-refreshing" : ""
+                  metricsRefreshing ? ' is-refreshing' : ''
                 }`}
                 aria-live="polite"
               >
                 {metricsRefreshing
-                  ? "Updating..."
+                  ? 'Updating...'
                   : metricsUpdatedAt
                     ? `Updated ${formatMetricsTime(metricsUpdatedAt)}`
-                    : ""}
+                    : ''}
               </span>
               <button
                 className="metrics-refresh-button"
@@ -347,7 +349,7 @@ const Dashboard: React.FC = () => {
                 disabled={metricsRefreshing}
                 onClick={() => void getMetrics(metricUserId)}
               >
-                {metricsRefreshing ? "Updating..." : "Refresh"}
+                {metricsRefreshing ? 'Updating...' : 'Refresh'}
               </button>
             </div>
           )}
@@ -357,14 +359,14 @@ const Dashboard: React.FC = () => {
                 ref={fileInputRef}
                 type="file"
                 accept=".csv,text/csv"
-                style={{ display: "none" }}
+                style={{ display: 'none' }}
                 onChange={handleUploadChange}
               />
               <button
-                style={{ marginLeft: "auto" }}
+                style={{ marginLeft: 'auto' }}
                 onClick={() => fileInputRef.current?.click()}
               >
-                {uploading ? "Uploading..." : "Upload"}
+                {uploading ? 'Uploading...' : 'Upload'}
               </button>
             </>
           )}
@@ -376,7 +378,7 @@ const Dashboard: React.FC = () => {
               Review and accept the current team metric requirements before
               viewing your data.
             </p>
-            <button onClick={() => navigate("/team")}>Review sharing</button>
+            <button onClick={() => navigate('/team')}>Review sharing</button>
           </div>
         ) : metricsLoading && !(user?.is_staff && !teamMembership) ? (
           <div className="dashboard-loading">
@@ -398,48 +400,48 @@ const Dashboard: React.FC = () => {
                   </div>
                 ) : (
                   <>
-                {allPlayerMetricsLoading ? (
-                  <div className="dashboard-loading">
-                    <p>Loading player metrics...</p>
-                  </div>
-                ) : visibleMetricKeys.length === 0 ? (
-                  <div className="aggregate-metrics-placeholder">
-                    <h2>No metric categories selected</h2>
-                    <p>Choose a category above to show player metrics.</p>
-                  </div>
-                ) : (
-                  <div className="aggregate-metric-groups">
-                    {METRIC_DEFINITIONS.filter(({ key }) =>
-                      visibleMetricKeys.includes(key),
-                    ).map((definition) => (
-                      <section
-                        className="aggregate-metric-group"
-                        key={definition.key}
-                      >
-                        <div className="aggregate-metric-group-heading">
-                          <div>
-                            <h2>{definition.title}</h2>
-                            <p>({definition.unit})</p>
-                          </div>
-                          <span>
-                            {allPlayerMetrics.length} player
-                            {allPlayerMetrics.length === 1 ? "" : "s"}
-                          </span>
-                        </div>
-                        <div className="aggregate-metric-grid">
-                          {allPlayerMetrics.map(({ id, name, snapshot }) =>
-                            renderMetricSquare(
-                              definition,
-                              snapshot,
-                              name,
-                              `${definition.key}-${id}`,
-                            ),
-                          )}
-                        </div>
-                      </section>
-                    ))}
-                  </div>
-                )}
+                    {allPlayerMetricsLoading ? (
+                      <div className="dashboard-loading">
+                        <p>Loading player metrics...</p>
+                      </div>
+                    ) : visibleMetricKeys.length === 0 ? (
+                      <div className="aggregate-metrics-placeholder">
+                        <h2>No metric categories selected</h2>
+                        <p>Choose a category above to show player metrics.</p>
+                      </div>
+                    ) : (
+                      <div className="aggregate-metric-groups">
+                        {METRIC_DEFINITIONS.filter(({ key }) =>
+                          visibleMetricKeys.includes(key)
+                        ).map((definition) => (
+                          <section
+                            className="aggregate-metric-group"
+                            key={definition.key}
+                          >
+                            <div className="aggregate-metric-group-heading">
+                              <div>
+                                <h2>{definition.title}</h2>
+                                <p>({definition.unit})</p>
+                              </div>
+                              <span>
+                                {allPlayerMetrics.length} player
+                                {allPlayerMetrics.length === 1 ? '' : 's'}
+                              </span>
+                            </div>
+                            <div className="aggregate-metric-grid">
+                              {allPlayerMetrics.map(({ id, name, snapshot }) =>
+                                renderMetricSquare(
+                                  definition,
+                                  snapshot,
+                                  name,
+                                  `${definition.key}-${id}`
+                                )
+                              )}
+                            </div>
+                          </section>
+                        ))}
+                      </div>
+                    )}
                   </>
                 )}
               </>
@@ -457,8 +459,8 @@ const Dashboard: React.FC = () => {
                       bpmGraph,
                     },
                     undefined,
-                    definition.key,
-                  ),
+                    definition.key
+                  )
                 )}
               </>
             )}
@@ -466,21 +468,21 @@ const Dashboard: React.FC = () => {
         )}
       </div>
     </>
-  );
-};
+  )
+}
 
-export default Dashboard;
+export default Dashboard
 
 const getValueRepresentation = (value: number | null) => {
-  if (value === null) return "—";
-  return formatMetricValue(value);
-};
+  if (value === null) return '—'
+  return formatMetricValue(value)
+}
 
 const renderMetricSquare = (
   definition: (typeof METRIC_DEFINITIONS)[number],
   snapshot: MetricSnapshot,
   playerName?: string,
-  key?: string,
+  key?: string
 ) => {
   const commonProps = {
     title: definition.title,
@@ -488,15 +490,15 @@ const renderMetricSquare = (
     description: definition.description,
     playerName,
     compactHeader: Boolean(playerName),
-  };
+  }
 
-  if (definition.type === "graph") {
+  if (definition.type === 'graph') {
     const graph =
-      definition.key === "calories"
+      definition.key === 'calories'
         ? snapshot.caloriesGraph
-        : definition.key === "effort"
+        : definition.key === 'effort'
           ? snapshot.effortGraph
-          : snapshot.bpmGraph;
+          : snapshot.bpmGraph
 
     return (
       <MetricSquare
@@ -505,15 +507,15 @@ const renderMetricSquare = (
         type="graph"
         data={getGraphRepresentation(graph)}
       />
-    );
+    )
   }
 
   const value =
-    definition.key === "hrv"
+    definition.key === 'hrv'
       ? snapshot.hrv
-      : definition.key === "rhr"
+      : definition.key === 'rhr'
         ? snapshot.rhr
-        : snapshot.respiratoryRate;
+        : snapshot.respiratoryRate
 
   return (
     <MetricSquare
@@ -522,15 +524,15 @@ const renderMetricSquare = (
       type="text"
       value={getValueRepresentation(value)}
     />
-  );
-};
+  )
+}
 
 const formatMetricsTime = (timestamp: number) =>
-  new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(timestamp);
+  new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(timestamp)
 
 const getGraphRepresentation = (graph: GraphData | null) => {
-  return graph ?? { start: new Date(), end: new Date(), points: [] };
-};
+  return graph ?? { start: new Date(), end: new Date(), points: [] }
+}

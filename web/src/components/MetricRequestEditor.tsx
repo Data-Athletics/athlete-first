@@ -1,19 +1,19 @@
-import type React from "react";
-import { useState } from "react";
+import type React from 'react'
+import { useState } from 'react'
 import type {
   DataSharingField,
   DataSharingValues,
   Team,
   TeamDataSharingRequirements,
-} from "../types/Team";
-import { DATA_SHARING_FIELDS } from "../utils/dataSharing";
-import SelectInput from "./SelectInput";
-import type { Option } from "../types/Team";
+} from '../types/Team'
+import { DATA_SHARING_FIELDS } from '../utils/dataSharing'
+import SelectInput from './SelectInput'
+import type { Option } from '../types/Team'
 
 interface MetricRequestEditorProps {
-  teams: Team[];
-  requirements: Record<number, TeamDataSharingRequirements>;
-  onSave: (teamId: number, requirements: DataSharingValues) => Promise<void>;
+  teams: Team[]
+  requirements: Record<number, TeamDataSharingRequirements>
+  onSave: (teamId: number, requirements: DataSharingValues) => Promise<void>
 }
 
 const MetricRequestEditor: React.FC<MetricRequestEditorProps> = ({
@@ -21,49 +21,49 @@ const MetricRequestEditor: React.FC<MetricRequestEditorProps> = ({
   requirements,
   onSave,
 }) => {
-  const [selectedTeamId, setSelectedTeamId] = useState<number | null>(
-    null,
-  );
+  const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null)
   const [fieldOverrides, setFieldOverrides] = useState<
     Partial<Record<DataSharingField, boolean>>
-  >({});
-  const [saving, setSaving] = useState(false);
+  >({})
+  const [saving, setSaving] = useState(false)
 
-  const activeTeamId = selectedTeamId ?? teams[0]?.id ?? null;
-  const selectedTeam = teams.find(({ id }) => id === activeTeamId) ?? null;
+  const activeTeamId = selectedTeamId ?? teams[0]?.id ?? null
+  const selectedTeam = teams.find(({ id }) => id === activeTeamId) ?? null
   const selectedFields = {
-    ...createSelectedFields(activeTeamId ? requirements[activeTeamId] : undefined),
+    ...createSelectedFields(
+      activeTeamId ? requirements[activeTeamId] : undefined
+    ),
     ...fieldOverrides,
-  };
+  }
 
   const toggleField = (field: DataSharingField) => {
     setFieldOverrides((current) => ({
       ...current,
       [field]: !selectedFields[field],
-    }));
-  };
+    }))
+  }
 
   const onSaveClick = async () => {
-    if (!selectedTeam) return;
+    if (!selectedTeam) return
 
-    setSaving(true);
+    setSaving(true)
     try {
       const payload = Object.fromEntries(
         DATA_SHARING_FIELDS.map(({ field }) => [
           field,
           selectedFields[field] ? true : undefined,
-        ]).filter(([, value]) => value !== undefined),
-      ) as DataSharingValues;
-      await onSave(selectedTeam.id, payload);
+        ]).filter(([, value]) => value !== undefined)
+      ) as DataSharingValues
+      await onSave(selectedTeam.id, payload)
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
-  };
+  }
 
   const teamOptions: Option[] = teams.map(({ id, name }) => ({
     value: String(id),
     label: name,
-  }));
+  }))
 
   return (
     <div className="metric-request-editor">
@@ -78,10 +78,14 @@ const MetricRequestEditor: React.FC<MetricRequestEditorProps> = ({
         <SelectInput
           className="metric-request-team-select"
           options={teamOptions}
-          value={selectedTeam ? { value: String(selectedTeam.id), label: selectedTeam.name } : null}
+          value={
+            selectedTeam
+              ? { value: String(selectedTeam.id), label: selectedTeam.name }
+              : null
+          }
           onChange={(option) => {
-            setSelectedTeamId(option ? Number(option.value) : null);
-            setFieldOverrides({});
+            setSelectedTeamId(option ? Number(option.value) : null)
+            setFieldOverrides({})
           }}
           placeholder="Select team..."
         />
@@ -89,11 +93,11 @@ const MetricRequestEditor: React.FC<MetricRequestEditorProps> = ({
 
       <div className="metric-request-fields" aria-label="Metrics to request">
         {DATA_SHARING_FIELDS.map(({ field, label, description }) => {
-          const isSelected = selectedFields[field];
+          const isSelected = selectedFields[field]
 
           return (
             <button
-              className={`metric-request-field${isSelected ? " is-selected" : ""}`}
+              className={`metric-request-field${isSelected ? ' is-selected' : ''}`}
               key={field}
               type="button"
               aria-pressed={isSelected}
@@ -109,7 +113,7 @@ const MetricRequestEditor: React.FC<MetricRequestEditorProps> = ({
                 <span />
               </span>
             </button>
-          );
+          )
         })}
       </div>
 
@@ -118,17 +122,20 @@ const MetricRequestEditor: React.FC<MetricRequestEditorProps> = ({
         disabled={!selectedTeam || saving}
         onClick={onSaveClick}
       >
-        {saving ? "Saving..." : "Save metric request"}
+        {saving ? 'Saving...' : 'Save metric request'}
       </button>
     </div>
-  );
-};
+  )
+}
 
 const createSelectedFields = (
-  requirements: TeamDataSharingRequirements | undefined,
+  requirements: TeamDataSharingRequirements | undefined
 ) =>
   Object.fromEntries(
-    DATA_SHARING_FIELDS.map(({ field }) => [field, requirements?.[field] === true]),
-  ) as Record<DataSharingField, boolean>;
+    DATA_SHARING_FIELDS.map(({ field }) => [
+      field,
+      requirements?.[field] === true,
+    ])
+  ) as Record<DataSharingField, boolean>
 
-export default MetricRequestEditor;
+export default MetricRequestEditor

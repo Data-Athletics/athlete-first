@@ -1,17 +1,17 @@
-import { useNavigate } from "react-router-dom";
-import "./Nav.css";
+import { useNavigate } from 'react-router-dom'
+import './Nav.css'
 
 interface NavProps {
-  children?: React.ReactNode;
+  children?: React.ReactNode
 }
 
 const Nav = ({ children }: NavProps) => {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   const onTitleClick = () => {
-    console.log("Back Home!");
-    navigate("/");
-  };
+    console.log('Back Home!')
+    navigate('/')
+  }
 
   return (
     <>
@@ -22,7 +22,7 @@ const Nav = ({ children }: NavProps) => {
         {children}
       </div>
     </>
-  );
-};
+  )
+}
 
-export default Nav;
+export default Nav

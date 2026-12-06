@@ -2,7 +2,7 @@ import type React from 'react'
 import type {
   MembershipDataSharingPolicy,
   TeamDataSharingRequirements,
-  TeamMembershipRequest
+  TeamMembershipRequest,
 } from '../types/Team'
 import DataSharingRequirementsList from './DataSharingRequirementsList'
 
@@ -25,7 +25,7 @@ const Request: React.FC<RequestProps> = ({
   onDelete,
   loadingAction,
   requirements,
-  policy
+  policy,
 }) => (
   <div className="request-row">
     <div className="request-details">
@@ -43,24 +43,15 @@ const Request: React.FC<RequestProps> = ({
     </div>
     <div className="request-actions">
       {isStaff ? (
-        <button
-          disabled={loadingAction !== null}
-          onClick={onDelete}
-        >
+        <button disabled={loadingAction !== null} onClick={onDelete}>
           {loadingAction === 'delete' ? 'Deleting...' : 'Delete'}
         </button>
       ) : (
         <>
-          <button
-            disabled={loadingAction !== null}
-            onClick={onAccept}
-          >
+          <button disabled={loadingAction !== null} onClick={onAccept}>
             {loadingAction === 'accept' ? 'Accepting...' : 'Accept'}
           </button>
-          <button
-            disabled={loadingAction !== null}
-            onClick={onReject}
-          >
+          <button disabled={loadingAction !== null} onClick={onReject}>
             {loadingAction === 'rejected' ? 'Rejecting...' : 'Reject'}
           </button>
         </>

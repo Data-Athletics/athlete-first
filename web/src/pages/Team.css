@@ -91,7 +91,9 @@
   grid-template-rows: 0fr;
   width: 100%;
   overflow: hidden;
-  transition: grid-template-rows 0.28s ease, margin-top 0.28s ease;
+  transition:
+    grid-template-rows 0.28s ease,
+    margin-top 0.28s ease;
 }
 
 .team-section-panel-inner {

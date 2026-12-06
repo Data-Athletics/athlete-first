@@ -1,15 +1,15 @@
-import type { SingleValue, StylesConfig } from "react-select";
-import Select, { mergeStyles } from "react-select";
-import { selectStyles } from "../styles/select";
-import type { Option } from "../types/Team";
+import type { SingleValue, StylesConfig } from 'react-select'
+import Select, { mergeStyles } from 'react-select'
+import { selectStyles } from '../styles/select'
+import type { Option } from '../types/Team'
 
 interface SelectInputProps {
-  options: Option[];
-  value: Option | null;
-  onChange: (option: SingleValue<Option>) => void;
-  placeholder: string;
-  styles?: StylesConfig<Option, false>;
-  className?: string;
+  options: Option[]
+  value: Option | null
+  onChange: (option: SingleValue<Option>) => void
+  placeholder: string
+  styles?: StylesConfig<Option, false>
+  className?: string
 }
 
 const SelectInput: React.FC<SelectInputProps> = ({
@@ -31,7 +31,7 @@ const SelectInput: React.FC<SelectInputProps> = ({
       isSearchable
       placeholder={placeholder}
     />
-  );
-};
+  )
+}
 
-export default SelectInput;
+export default SelectInput
