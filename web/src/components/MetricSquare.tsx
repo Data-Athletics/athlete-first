@@ -46,7 +46,7 @@ const MetricSquare: React.FC<MetricSquareProps> = (props) => {
             {props.playerName ? (
               <span className="metric-player">{props.playerName}</span>
             ) : (
-                <h5 className="metric-title">{props.title}</h5>
+              <h5 className="metric-title">{props.title}</h5>
             )}
             <MetricInfo title={props.title} description={props.description} />
           </span>
