@@ -19,10 +19,22 @@ make setup
 ```
 
 The `seed_data/` directory is generated locally and ignored by git. `make seed`
-also runs this setup step automatically when any of the files are missing.
+invokes `make setup` first; the generator only reruns for files that are missing
+or older than `utilities/generate_biometrics.py`.
 
-To load the demo teams, metric requirements, consent states, and 30 days of
-biometric data for each seeded player:
+### How the sample biometric data is generated
+
+The generator uses procedural physiological baselines and adds Gaussian (normal)
+noise to introduce variation. Related values are calculated together for
+consistency, including the inverse relationship between heart rate and RR
+interval. It formats the output to resemble a WHOOP export, with timestamps,
+battery readings, and device events. Each simulated day includes one or two
+exercise sessions, modeled as Gaussian-shaped curves so activity rises and
+falls gradually. The generation period, sampling intervals, and random seed can
+be configured with `--days`, `--sample-seconds`, `--rr-sample-seconds`, and
+`--seed`.
+
+To load the full multi-team demo dataset:
 
 ```bash
 make seed
@@ -33,6 +45,17 @@ To reset the demo database and reload everything from scratch before a demo:
 ```bash
 make demo-reset
 ```
+
+To create a compact coaching demo and start the app:
+
+```bash
+make demo
+```
+
+This demo uses explicit CLI commands to create one coach and two athletes; it
+uploads biometric history for one athlete and leaves the other's data empty.
+Sign in with `demo-coach@email.com` and password `changeme`. Use
+`make demo-reset` to clear the database and recreate this demo.
 
 The seeded accounts use the password `changeme`:
 
