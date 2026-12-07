@@ -14,7 +14,7 @@ export interface UploadResponse {
 }
 
 export interface SkinTempDeltaResponse {
-  skin_temp_delta: number
+  skin_temp_delta: number | null
 }
 
 export interface GraphResponse extends IntervalData {
@@ -43,6 +43,7 @@ export interface GraphData extends IntervalData {
 
 export interface MetricSnapshot {
   caloriesGraph: GraphData | null
+  skinTempDelta: number | null
   hrv: number | null
   rhr: number | null
   respiratoryRate: number | null

@@ -10,6 +10,7 @@ export interface BiometricsContextType {
   metricsRefreshing: boolean
   metricsUpdatedAt: number | null
   caloriesGraph: GraphData | null
+  skinTempDelta: number | null
   hrv: number | null
   rhr: number | null
   respiratoryRate: number | null
@@ -17,6 +18,7 @@ export interface BiometricsContextType {
   bpmGraph: GraphData | null
   uploadCsv: (file: File, user_id: number) => Promise<UploadResponse>
   getCalories: (user_id: number) => Promise<GraphData>
+  getSkinTempDelta: (user_id: number) => Promise<number | null>
   getHRV: (user_id: number) => Promise<number | null>
   getRHR: (user_id: number) => Promise<number | null>
   getRespiratoryRate: (user_id: number) => Promise<number | null>

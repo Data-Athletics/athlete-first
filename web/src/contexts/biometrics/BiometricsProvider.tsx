@@ -8,6 +8,7 @@ import type {
   MetricSnapshot,
   RespiratoryRateResponse,
   RHRResponse,
+  SkinTempDeltaResponse,
   UploadResponse,
 } from '../../types/Biometrics'
 import { useTeam } from '../team/TeamContext'
@@ -16,6 +17,7 @@ import { BiometricsContext } from './BiometricsContext'
 
 interface MetricsSnapshot {
   caloriesGraph: GraphData | null
+  skinTempDelta: number | null
   hrv: number | null
   rhr: number | null
   respiratoryRate: number | null
@@ -38,6 +40,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
   const [metricsRefreshing, setMetricsRefreshing] = useState(false)
   const [metricsUpdatedAt, setMetricsUpdatedAt] = useState<number | null>(null)
   const [caloriesGraph, setCaloriesGraph] = useState<GraphData | null>(null)
+  const [skinTempDelta, setSkinTempDelta] = useState<number | null>(null)
   const [hrv, setHrv] = useState<number | null>(null)
   const [rhr, setRhr] = useState<number | null>(null)
   const [respiratoryRate, setRespiratoryRate] = useState<number | null>(null)
@@ -69,6 +72,13 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
   const fetchHRV = async (user_id: number): Promise<number | null> => {
     const { data } = await api.get<HRVResponse>(`/biometrics/${user_id}/hrv`)
     return data.hrv
+  }
+
+  const fetchSkinTempDelta = async (user_id: number): Promise<number | null> => {
+    const { data } = await api.get<SkinTempDeltaResponse>(
+      `/biometrics/${user_id}/skin-temp-delta`
+    )
+    return data.skin_temp_delta
   }
 
   const fetchRHR = async (user_id: number): Promise<number | null> => {
@@ -119,6 +129,12 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
     return value
   }
 
+  const getSkinTempDelta = async (user_id: number): Promise<number | null> => {
+    const value = await fetchSkinTempDelta(user_id)
+    setSkinTempDelta(value)
+    return value
+  }
+
   const getRHR = async (user_id: number): Promise<number | null> => {
     const value = await fetchRHR(user_id)
     setRhr(value)
@@ -154,6 +170,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
   ): Promise<MetricSnapshot> => {
     const [
       caloriesResult,
+      skinTempDeltaResult,
       hrvResult,
       rhrResult,
       respiratoryResult,
@@ -161,6 +178,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
       bpmResult,
     ] = await Promise.allSettled([
       fetchCalories(user_id),
+      fetchSkinTempDelta(user_id),
       fetchHRV(user_id),
       fetchRHR(user_id),
       fetchRespiratoryRate(user_id),
@@ -171,6 +189,10 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
     return {
       caloriesGraph:
         caloriesResult.status === 'fulfilled' ? caloriesResult.value : null,
+      skinTempDelta:
+        skinTempDeltaResult.status === 'fulfilled'
+          ? skinTempDeltaResult.value
+          : null,
       hrv: hrvResult.status === 'fulfilled' ? hrvResult.value : null,
       rhr: rhrResult.status === 'fulfilled' ? rhrResult.value : null,
       respiratoryRate:
@@ -185,6 +207,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
 
   const applyMetricsSnapshot = (snapshot: MetricsSnapshot) => {
     setCaloriesGraph(snapshot.caloriesGraph)
+    setSkinTempDelta(snapshot.skinTempDelta)
     setHrv(snapshot.hrv)
     setRhr(snapshot.rhr)
     setRespiratoryRate(snapshot.respiratoryRate)
@@ -195,6 +218,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
 
   const clearMetrics = () => {
     setCaloriesGraph(null)
+    setSkinTempDelta(null)
     setHrv(null)
     setRhr(null)
     setRespiratoryRate(null)
@@ -220,6 +244,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
 
       const [
         caloriesResult,
+        skinTempDeltaResult,
         hrvResult,
         rhrResult,
         respiratoryResult,
@@ -227,6 +252,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
         bpmResult,
       ] = await Promise.allSettled([
         fetchCalories(user_id),
+        fetchSkinTempDelta(user_id),
         fetchHRV(user_id),
         fetchRHR(user_id),
         fetchRespiratoryRate(user_id),
@@ -237,6 +263,10 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
       const snapshot: MetricsSnapshot = {
         caloriesGraph:
           caloriesResult.status === 'fulfilled' ? caloriesResult.value : null,
+        skinTempDelta:
+          skinTempDeltaResult.status === 'fulfilled'
+            ? skinTempDeltaResult.value
+            : null,
         hrv: hrvResult.status === 'fulfilled' ? hrvResult.value : null,
         rhr: rhrResult.status === 'fulfilled' ? rhrResult.value : null,
         respiratoryRate:
@@ -294,6 +324,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
         metricsRefreshing,
         metricsUpdatedAt,
         caloriesGraph,
+        skinTempDelta,
         hrv,
         rhr,
         respiratoryRate,
@@ -301,6 +332,7 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
         bpmGraph,
         uploadCsv,
         getCalories,
+        getSkinTempDelta,
         getHRV,
         getRHR,
         getRespiratoryRate,

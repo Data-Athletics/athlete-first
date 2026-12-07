@@ -26,6 +26,24 @@ const METRIC_DEFINITIONS = [
     type: 'graph',
   },
   {
+    key: 'skinTempDelta',
+    categoryLabel: 'Skin temperature',
+    title: 'Skin Temperature Delta',
+    unit: 'unitless',
+    description:
+      "Today's median skin temperature compared with the athlete's median over the previous seven days.",
+    type: 'text',
+  },
+  {
+    key: 'effort',
+    categoryLabel: 'Effort',
+    title: 'Per-day Average Effort',
+    unit: 'strain',
+    description:
+      'An estimate of daily exertion or strain. It can help coaches understand training load and plan recovery.',
+    type: 'graph',
+  },
+  {
     key: 'hrv',
     categoryLabel: 'HRV',
     title: 'HRV Deviation',
@@ -33,6 +51,15 @@ const METRIC_DEFINITIONS = [
     description:
       "The change in heart-rate variability from the athlete's usual baseline. It can provide context about recovery and stress.",
     type: 'text',
+  },
+  {
+    key: 'bpm',
+    categoryLabel: 'BPM',
+    title: 'Per-day Average BPM',
+    unit: 'bpm',
+    description:
+      'Average beats per minute across the day. It can help show cardiovascular workload and changes in activity intensity.',
+    type: 'graph',
   },
   {
     key: 'rhr',
@@ -52,24 +79,6 @@ const METRIC_DEFINITIONS = [
       'The change in breathing rate from baseline. It can add useful context when monitoring recovery or wellness trends.',
     type: 'text',
   },
-  {
-    key: 'effort',
-    categoryLabel: 'Effort',
-    title: 'Per-day Average Effort',
-    unit: 'strain',
-    description:
-      'An estimate of daily exertion or strain. It can help coaches understand training load and plan recovery.',
-    type: 'graph',
-  },
-  {
-    key: 'bpm',
-    categoryLabel: 'BPM',
-    title: 'Per-day Average BPM',
-    unit: 'bpm',
-    description:
-      'Average beats per minute across the day. It can help show cardiovascular workload and changes in activity intensity.',
-    type: 'graph',
-  },
 ] as const
 
 type MetricKey = (typeof METRIC_DEFINITIONS)[number]['key']
@@ -88,6 +97,7 @@ const Dashboard: React.FC = () => {
     metricsUpdatedAt,
     uploadCsv,
     caloriesGraph,
+    skinTempDelta,
     hrv,
     rhr,
     respiratoryRate,
@@ -421,7 +431,9 @@ const Dashboard: React.FC = () => {
                             <div className="aggregate-metric-group-heading">
                               <div>
                                 <h2>{definition.title}</h2>
-                                <p>({definition.unit})</p>
+                                {definition.unit && (
+                                  <p>({definition.unit})</p>
+                                )}
                               </div>
                               <span>
                                 {allPlayerMetrics.length} player
@@ -452,6 +464,7 @@ const Dashboard: React.FC = () => {
                     definition,
                     {
                       caloriesGraph,
+                      skinTempDelta,
                       hrv,
                       rhr,
                       respiratoryRate,
@@ -511,11 +524,13 @@ const renderMetricSquare = (
   }
 
   const value =
-    definition.key === 'hrv'
-      ? snapshot.hrv
-      : definition.key === 'rhr'
-        ? snapshot.rhr
-        : snapshot.respiratoryRate
+    definition.key === 'skinTempDelta'
+      ? snapshot.skinTempDelta
+      : definition.key === 'hrv'
+        ? snapshot.hrv
+        : definition.key === 'rhr'
+          ? snapshot.rhr
+          : snapshot.respiratoryRate
 
   return (
     <MetricSquare
