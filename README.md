@@ -12,18 +12,59 @@ Ensure docker is downloaded and running
 
 To run development setup: make dev
 
-To load the demo teams, metric requirements, and consent states:
+To generate the local-only biometric CSVs used by the demo seed:
+
+```bash
+make setup
+```
+
+The `seed_data/` directory is generated locally and ignored by git. `make seed`
+invokes `make setup` first; the generator only reruns for files that are missing
+or older than `utilities/generate_biometrics.py`.
+
+### How the sample biometric data is generated
+
+The generator uses procedural physiological baselines and adds Gaussian (normal)
+noise to introduce variation. Related values are calculated together for
+consistency, including the inverse relationship between heart rate and RR
+interval. It formats the output to resemble a WHOOP export, with timestamps,
+battery readings, and device events. Each simulated day includes one or two
+exercise sessions, modeled as Gaussian-shaped curves so activity rises and
+falls gradually. The generation period, sampling intervals, and random seed can
+be configured with `--days`, `--sample-seconds`, `--rr-sample-seconds`, and
+`--seed`.
+
+To load the full multi-team demo dataset:
 
 ```bash
 make seed
 ```
 
+To reset the demo database and reload everything from scratch before a demo:
+
+```bash
+make demo-reset
+```
+
+To create a compact coaching demo and start the app:
+
+```bash
+make demo
+```
+
+This demo uses explicit CLI commands to create one coach and two athletes; it
+uploads biometric history for one athlete and leaves the other's data empty.
+Sign in with `demo-coach@email.com` and password `changeme`. Use
+`make demo-reset` to clear the database and recreate this demo.
+
 The seeded accounts use the password `changeme`:
 
 - `coach@email.com`: configure metric requests from the Team page.
+- `coach2@email.com`: assistant coach on Team Alpha only.
 - `player@email.com`: Team Alpha has an invalid BPM policy and should show the red attention dot.
 - `player2@email.com`: Team Beta has valid consent; upload metrics manually if needed.
-- `player3@email.com`: has a pending Team Alpha request with visible requirements.
+- `player3@email.com`: approved player on Team Alpha.
+- `player4@email.com`: shared player on both Team Alpha and Team Beta.
 
 View API docs at http://localhost:8000/api/v1/docs
 

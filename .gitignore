@@ -218,6 +218,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Generated demo biometric seed data
+/seed_data/
+
 # Logs
 logs
 *.log
