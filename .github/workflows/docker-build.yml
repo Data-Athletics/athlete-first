@@ -1,0 +1,37 @@
+name: Cross Platform Docker Build
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    branches:
+      - feature/**
+      - main
+    paths:
+      - Dockerfile
+      - pyproject.toml
+      - .dockerignore
+
+jobs:
+  docker-build:
+    # Checks to ensure docker image can fully build on arm/amd,
+    # prevents code being merged that breaks the docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build images
+        run: |
+          docker buildx build \
+            --platform=linux/arm64,linux/amd64 \
+            --no-cache -t athlete-first:latest \
+            --cache-from type=gha,scope=athlete-first \
+            --cache-to type=gha,mode=max,scope=athlete-first \
+            -f ./Dockerfile .

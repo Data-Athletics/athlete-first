@@ -1,0 +1,73 @@
+name: TypeScript & React Integration Workflow
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    branches:
+      - feature/**
+      - main
+
+defaults:
+  run:
+    working-directory: ./web
+
+jobs:
+  npm-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node.js Setup
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ./web/package-lock.json
+
+      - name: Install Packages
+        run: npm ci
+
+      - name: Build Vite & TSC
+        run: npm run build
+
+  eslint-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node.js Setup
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ./web/package-lock.json
+
+      - name: Install Packages
+        run: npm ci
+
+      - name: Check lint
+        run: npm run lint
+
+  prettier-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node.js Setup
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ./web/package-lock.json
+
+      - name: Install Packages
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format
