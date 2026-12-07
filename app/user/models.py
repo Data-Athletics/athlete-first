@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import ModelBase
 
-UserSex = Literal["male", "female"]
+UserSex = Literal["male", "female", "other"]
 
 if typing.TYPE_CHECKING:
     from app.team.models import TeamMembership

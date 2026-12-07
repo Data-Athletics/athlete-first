@@ -1,5 +1,12 @@
 import axios from 'axios'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useLocation } from 'react-router-dom'
 import { api } from '../../api/axios'
 import {
@@ -14,7 +21,7 @@ import {
   type TeamMembership,
   type TeamMembershipRequest,
   type TeamMembershipStatus,
-  type TeamMembersResponse
+  type TeamMembersResponse,
 } from '../../types/Team'
 import { useUser } from '../user/UserContext'
 import { TeamContext } from './TeamContext'
@@ -32,13 +39,9 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   const [approvedTeamMemberships, setApprovedTeamMemberships] = useState<
     TeamMember[]
   >([])
-  const [approvedTeamMembershipsOptions, setApprovedTeamMembershipsOptions] =
-    useState<Option[]>([])
   const [requestedTeamMemberships, setRequestedTeamMemberships] = useState<
     TeamMember[]
   >([])
-  const [requestedTeamMembershipsOptions, setRequestedTeamMembershipsOptions] =
-    useState<Option[]>([])
   const [teamMembershipRequests, setTeamMembershipRequests] = useState<
     TeamMembershipRequest[]
   >([])
@@ -47,7 +50,6 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   )
   const [teams, setTeams] = useState<Team[]>([])
   const [myTeams, setMyTeams] = useState<MyTeam[]>([])
-  const [teamsOptions, setTeamsOptions] = useState<Option[]>([])
   const [team, setTeamState] = useState<Team | null>(null)
   const [loading, setLoading] = useState(true)
   const [dataSharingRequirements, setDataSharingRequirements] = useState<
@@ -64,12 +66,43 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   const lastTeamPageLoad = useRef<string | null>(null)
   const selectedTeamIdRef = useRef<number | null>(null)
 
+  const teamsOptions = useMemo<Option[]>(
+    () =>
+      teams.map((currentTeam) => ({
+        value: String(currentTeam.id),
+        label: currentTeam.name,
+      })),
+    [teams]
+  )
+
+  const approvedTeamMembershipsOptions = useMemo<Option[]>(
+    () =>
+      approvedTeamMemberships
+        .map((membership) => ({
+          value: String(membership.id),
+          label: membership.name,
+        }))
+        .concat(ALL_OPTION),
+    [approvedTeamMemberships]
+  )
+
+  const requestedTeamMembershipsOptions = useMemo<Option[]>(
+    () =>
+      requestedTeamMemberships
+        .map((membership) => ({
+          value: String(membership.id),
+          label: membership.name,
+        }))
+        .concat(ALL_OPTION),
+    [requestedTeamMemberships]
+  )
+
+  // const teamMembership = useMemo<TeamMember | null>(() => null, [])
+
   const setTeam = (selectedTeam: Team | null) => {
     // Clear team-scoped athlete state before the next team's memberships load.
     setApprovedTeamMemberships([])
-    setApprovedTeamMembershipsOptions([])
     setRequestedTeamMemberships([])
-    setRequestedTeamMembershipsOptions([])
     setTeamMembershipState(null)
     selectedTeamIdRef.current = selectedTeam?.id ?? null
     setTeamState(selectedTeam)
@@ -101,7 +134,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const getTeamMemberships = async () => {
+  const getTeamMemberships = useCallback(async () => {
     if (team) {
       const requestedTeamId = team.id
       const { data } = await api.get<TeamMember[]>(
@@ -133,7 +166,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     } else {
       console.error('Cannot get memberships now because no team is selected')
     }
-  }
+  }, [team, user?.id])
 
   const getDataSharingRequirements = async (teamId: number) => {
     const { data } = await api.get<TeamDataSharingRequirements>(
@@ -160,61 +193,65 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const loadDataSharing = async (currentMyTeams: MyTeam[]) => {
-    const teamIds = [...new Set(currentMyTeams.map(({ id }) => id))]
-    if (teamIds.length === 0) {
-      setDataSharingLoading(false)
-      return
-    }
+  const loadDataSharing = useCallback(
+    async (currentMyTeams: MyTeam[]) => {
+      const teamIds = [...new Set(currentMyTeams.map(({ id }) => id))]
+      if (teamIds.length === 0) {
+        setDataSharingLoading(false)
+        return
+      }
 
-    setDataSharingLoading(true)
-    await Promise.all(
-      teamIds.map(async (teamId) => {
-        await getDataSharingRequirements(teamId)
-        await getDataSharingPolicy(teamId)
-      })
-    )
-    setDataSharingLoading(false)
-  }
+      setDataSharingLoading(true)
+      await Promise.all(
+        teamIds.map(async (teamId) => {
+          await getDataSharingRequirements(teamId)
+          await getDataSharingPolicy(teamId)
+        })
+      )
+
+      setDataSharingLoading(false)
+    },
+    [setDataSharingLoading]
+  )
 
   const createTeamMembershipRequest = async (
     teamId: number,
     username: string
   ) => {
     await api.post(`/team/teams/${teamId}/memberships`, {
-      username
+      username,
     })
     await getTeamMembershipRequests()
   }
 
-  const loadTeamMembershipRequests = async (
-    currentTeams: Team[],
-    currentMyTeams: MyTeam[]
-  ) => {
-    if (!user) return
+  const loadTeamMembershipRequests = useCallback(
+    async (currentTeams: Team[], currentMyTeams: MyTeam[]) => {
+      if (!user) return
 
-    if (!user.is_staff) {
-      setTeamMembershipRequests(
-        currentMyTeams
-          .filter(({ membership }) => membership.status !== 'approved')
-          .map(({ name, membership }) => ({
-            ...membership,
-            name: user.name,
-            team_name: name
-          }))
-      )
-      return
-    }
+      if (!user.is_staff) {
+        setTeamMembershipRequests(
+          currentMyTeams
+            .filter(({ membership }) => membership.status !== 'approved')
+            .map(({ name, membership }) => ({
+              ...membership,
+              name: user.name,
+              team_name: name,
+            }))
+        )
+        return
+      }
 
-    const responses = await Promise.all(
-      currentTeams.map(({ id }) =>
-        api.get<TeamMembershipRequest[]>(
-          `/team/teams/${id}/memberships/?non_approved=True`
+      const responses = await Promise.all(
+        currentTeams.map(({ id }) =>
+          api.get<TeamMembershipRequest[]>(
+            `/team/teams/${id}/memberships/?non_approved=True`
+          )
         )
       )
-    )
-    setTeamMembershipRequests(responses.flatMap(({ data }) => data))
-  }
+      setTeamMembershipRequests(responses.flatMap(({ data }) => data))
+    },
+    [setTeamMembershipRequests, user]
+  )
 
   const getTeamMembershipRequests = async () => {
     await loadTeamMembershipRequests(teams, myTeams)
@@ -281,12 +318,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     return data
   }
 
-  const deleteTeamMembership = async (teamId: number, membershipId: number) => {
-    await api.delete(`/team/teams/${teamId}/memberships/${membershipId}`)
-    await getTeams()
-  }
-
-  const getTeams = async () => {
+  const getTeams = useCallback(async () => {
     setLoading(true)
     setDataSharingLoading(true)
     setDataSharingRequestKey(user ? `${user.id}:${location.key}` : null)
@@ -296,12 +328,6 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       .map(({ id, name }) => ({ id, name }))
     setMyTeams(data)
     setTeams(approvedTeams)
-    setTeamsOptions(
-      approvedTeams.map((currentTeam) => ({
-        value: String(currentTeam.id),
-        label: currentTeam.name
-      }))
-    )
     const savedTeamId = Number(
       localStorage.getItem(selectedTeamStorageKey(user?.id ?? 0))
     )
@@ -317,13 +343,18 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       setDataSharingLoading(false)
     })
     if (!savedTeam) setLoading(false)
-  }
+  }, [loadDataSharing, loadTeamMembershipRequests, location.key, user])
 
   const getTeamMembers = async (teamId: number): Promise<TeamMember[]> => {
     const { data } = await api.get<TeamMembersResponse>(
       `/team/teams/${teamId}/memberships`
     )
     return data
+  }
+
+  const deleteTeamMembership = async (teamId: number, membershipId: number) => {
+    await api.delete(`/team/teams/${teamId}/memberships/${membershipId}`)
+    await getTeams()
   }
 
   const leaveTeam = async (teamId: number, membershipId: number) => {
@@ -363,49 +394,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       setLoading(false)
       setDataSharingLoading(false)
     })
-  }, [location.key, location.pathname, user?.id])
-
-  useEffect(() => {
-    setTeamsOptions(
-      teams.map((team) => ({ value: String(team.id), label: team.name }))
-    )
-  }, [teams])
-
-  useEffect(() => {
-    setApprovedTeamMembershipsOptions(
-      approvedTeamMemberships
-        .map((membership) => ({
-          value: String(membership.id),
-          label: membership.name
-        }))
-        .concat(ALL_OPTION)
-    )
-  }, [approvedTeamMemberships])
-
-  useEffect(() => {
-    if (!user || !team) return
-
-    const savedMembershipId = Number(
-      localStorage.getItem(selectedMembershipStorageKey(user.id))
-    )
-    const savedMembership = approvedTeamMemberships.find(
-      (membership) =>
-        membership.id === savedMembershipId && membership.team_id === team.id
-    )
-
-    setTeamMembershipState(savedMembership ?? null)
-  }, [approvedTeamMemberships, team?.id, user?.id])
-
-  useEffect(() => {
-    setRequestedTeamMembershipsOptions(
-      requestedTeamMemberships
-        .map((membership) => ({
-          value: String(membership.id),
-          label: membership.name
-        }))
-        .concat(ALL_OPTION)
-    )
-  }, [requestedTeamMemberships])
+  }, [getTeams, location.key, location.pathname, user, user?.id])
 
   useEffect(() => {
     if (team && user?.is_staff) {
@@ -415,7 +404,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
         )
         .finally(() => setLoading(false))
     }
-  }, [team])
+  }, [getTeamMemberships, team, user?.is_staff])
 
   const isDataSharingLoading =
     dataSharingLoading ||
@@ -475,7 +464,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
         ownDataSharingBlocked,
         hasDataSharingAttention,
         updateTeamDataSharingRequirements,
-        updateMembershipDataSharingPolicy
+        updateMembershipDataSharingPolicy,
       }}
     >
       {children}

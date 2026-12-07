@@ -55,7 +55,7 @@ class UpdateUserBaseDTO(BaseUserDTO):
     """Base fields available to update for a user"""
 
     username: str | None = Field(default=None)
-    name: str | None = Field(default=None)
+    name: str | None = Field(default=None, min_length=1)
     height: float | None = Field(default=None, gt=0)
     weight: float | None = Field(default=None, gt=0)
     sex: UserSex | None = Field(default=None)

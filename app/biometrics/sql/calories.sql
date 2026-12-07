@@ -56,6 +56,12 @@ bmr AS (
                     + 9.247 * weight_kg
                     + 3.098 * height_cm
                     - 4.330 * age
+            -- Default 'other' to 'male', TODO: research proper values
+            WHEN sex = 'other'
+                THEN 88.362
+                    + 13.397 * weight_kg
+                    + 4.799 * height_cm
+                    - 5.677 * age
         END AS bmr,
         sex,
         weight_kg,
@@ -100,6 +106,13 @@ gross_rates AS (
                         + 0.380 * daily_params.vo2
                         + 0.103 * bmr.weight_kg
                         + 0.274 * bmr.age
+                -- Default 'other' to 'male', TODO: research proper values
+                WHEN bmr.sex = 'other'
+                    THEN -95.7735
+                        + 0.634 * clean.bpm
+                        + 0.404 * daily_params.vo2
+                        + 0.394 * bmr.weight_kg
+                        + 0.271 * bmr.age
             END
         ) / 251.04 AS gross_rate
     FROM clean

@@ -243,6 +243,15 @@ async def test_update_current_user(
     await db.refresh(current_admin)
     assert current_admin.username == old_username
 
+    # Set name to be too short
+    payload = {"name": ""}
+    res = await admin_client.patch("/user/me", json=payload)
+    assert res.status_code == 422
+
+    # Verify the user has the old name
+    await db.refresh(current_admin)
+    assert len(current_admin.name) > 1
+
 
 async def test_update_current_user_valid_password(
     db: AsyncSession, admin_client: AsyncClient, current_admin: User

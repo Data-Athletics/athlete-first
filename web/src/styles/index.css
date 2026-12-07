@@ -4,7 +4,7 @@
   --container-bg: #2b2c28;
 
   --sans:
-    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     sans-serif;
 
   font: 18px/145% var(--sans);

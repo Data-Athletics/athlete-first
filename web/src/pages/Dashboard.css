@@ -58,7 +58,7 @@
   margin-right: 5px;
   border-radius: 50%;
   background: #74b9ff;
-  content: "";
+  content: '';
   animation: metrics-refresh-pulse 1.2s ease-in-out infinite;
 }
 

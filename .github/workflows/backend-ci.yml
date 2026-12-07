@@ -1,0 +1,56 @@
+name: Python & FastAPI Integration Workflow
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    branches:
+      - feature/**
+      - main
+
+jobs:
+  ruff-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.1.0
+
+      - name: Install dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Ruff Lint Ruff
+        run: uv run ruff check .
+
+  ruff-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.1.0
+
+      - name: Install dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Ruff Format Ruff
+        run: uv run ruff format --check .
+
+  pytest-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build compose
+        run: |
+          cp example.env .env
+          docker compose build
+
+      - name: Run tests
+        run: docker compose run --rm athlete-first sh -c "/scripts/wait-for-db.sh test && pytest --cov"

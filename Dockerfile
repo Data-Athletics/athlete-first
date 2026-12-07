@@ -1,5 +1,5 @@
 # check=skip=UndefinedVar
-FROM python:3.14.2 AS base
+FROM python:3.14 AS base
 
 ENV PYTHONUNBUFFERED=1
 ENV UV_COMPILE_BYTECODE=1

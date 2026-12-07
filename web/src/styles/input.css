@@ -19,10 +19,13 @@
 
 .text-input {
   margin-top: 5px;
-  margin-bottom: 16px;
   width: 300px;
   padding: 10px;
   font-size: 16px;
+}
+
+.select-input .role-select__control {
+  width: 320px; /* text-input width + (2 * padding) */
 }
 
 /* To avoid styling conflicts with react-select */

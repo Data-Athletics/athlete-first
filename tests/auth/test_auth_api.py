@@ -87,3 +87,12 @@ async def test_user_registration(db: AsyncSession, client: AsyncClient):
         "/user/me", headers={"Authorization": f"Bearer {data['access_token']}"}
     )
     assert res.status_code == 200
+
+
+async def test_password_requirements(db: AsyncSession, client: AsyncClient):
+    """A new user must meet password requirements"""
+
+    payload = {"username": fake.username(), "name": "Registered User", "password": ""}
+
+    res = await client.post("/auth/register", json=payload)
+    assert res.status_code == 422, res.content

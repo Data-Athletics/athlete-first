@@ -36,7 +36,7 @@ const TeamPage: React.FC = () => {
     dataSharingPolicies,
     dataSharingLoading,
     updateTeamDataSharingRequirements,
-    updateMembershipDataSharingPolicy
+    updateMembershipDataSharingPolicy,
   } = useTeam()
 
   const [username, setUsername] = useState('')
@@ -77,7 +77,7 @@ const TeamPage: React.FC = () => {
   const toggleSection = (section: TeamSectionKey) => {
     setOpenSections((current) => ({
       ...current,
-      [section]: !current[section]
+      [section]: !current[section],
     }))
   }
 
@@ -109,7 +109,7 @@ const TeamPage: React.FC = () => {
     }
 
     void loadTeamMembers()
-  }, [myTeams, user?.is_staff])
+  }, [myTeams, user?.is_staff, getTeamMembers])
 
   const handleTeamChange = (option: SingleValue<Option>) => {
     setRequestTeam(
@@ -309,10 +309,7 @@ const TeamPage: React.FC = () => {
               onClick={() => toggleSection('teams')}
             >
               <span className="team-section-toggle-title">Your Teams</span>
-              <span
-                className="team-section-toggle-icon"
-                aria-hidden="true"
-              />
+              <span className="team-section-toggle-icon" aria-hidden="true" />
             </button>
             <div className="team-section-panel">
               <div className="team-section-panel-inner">
@@ -329,10 +326,7 @@ const TeamPage: React.FC = () => {
                     )
 
                     return (
-                      <div
-                        className="team-item"
-                        key={id}
-                      >
+                      <div className="team-item" key={id}>
                         <div className="team-item-details">
                           <span className="team-name">{name}</span>
                           {user?.is_staff ? (
@@ -340,10 +334,7 @@ const TeamPage: React.FC = () => {
                               <span>No players on this team.</span>
                             ) : (
                               players.map((player) => (
-                                <div
-                                  className="team-player"
-                                  key={player.id}
-                                >
+                                <div className="team-player" key={player.id}>
                                   <span>{player.name}</span>
                                   <button
                                     disabled={
@@ -409,10 +400,7 @@ const TeamPage: React.FC = () => {
               onClick={() => toggleSection('requests')}
             >
               <span className="team-section-toggle-title">Team Requests</span>
-              <span
-                className="team-section-toggle-icon"
-                aria-hidden="true"
-              />
+              <span className="team-section-toggle-icon" aria-hidden="true" />
             </button>
             <div className="team-section-panel">
               <div className="team-section-panel-inner">
@@ -434,7 +422,7 @@ const TeamPage: React.FC = () => {
                         requestTeam
                           ? {
                               value: String(requestTeam.id),
-                              label: requestTeam.name
+                              label: requestTeam.name,
                             }
                           : null
                       }
@@ -443,14 +431,11 @@ const TeamPage: React.FC = () => {
                       styles={{
                         control: (base) => ({
                           ...base,
-                          width: '100%'
-                        })
+                          width: '100%',
+                        }),
                       }}
                     />
-                    <button
-                      disabled={requesting}
-                      onClick={onRequestClick}
-                    >
+                    <button disabled={requesting} onClick={onRequestClick}>
                       {requesting ? 'Requesting...' : 'Request'}
                     </button>
                   </div>
@@ -487,9 +472,7 @@ const TeamPage: React.FC = () => {
                           `:${request.team_id}:${request.id}`
                         )
                           ? (loadingAction.split(':')[0] as
-                              | 'accept'
-                              | 'rejected'
-                              | 'delete')
+                              'accept' | 'rejected' | 'delete')
                           : null
                       }
                       requirements={dataSharingRequirements[request.team_id]}
@@ -516,10 +499,7 @@ const TeamPage: React.FC = () => {
                 <span className="team-section-toggle-title">
                   Metrics Requests
                 </span>
-                <span
-                  className="team-section-toggle-icon"
-                  aria-hidden="true"
-                />
+                <span className="team-section-toggle-icon" aria-hidden="true" />
               </button>
               <button
                 className="team-section-refresh"
@@ -555,13 +535,13 @@ const TeamPage: React.FC = () => {
                           className="policy-team-select"
                           options={athleteTeams.map(({ id, name }) => ({
                             value: String(id),
-                            label: name
+                            label: name,
                           }))}
                           value={
                             activePolicyTeam
                               ? {
                                   value: String(activePolicyTeam.id),
-                                  label: activePolicyTeam.name
+                                  label: activePolicyTeam.name,
                                 }
                               : null
                           }

@@ -1,4 +1,4 @@
-import type { StylesConfig } from "react-select";
+import type { StylesConfig } from 'react-select'
 
 export const selectStyles: StylesConfig<
   { value: string; label: string },
@@ -6,58 +6,58 @@ export const selectStyles: StylesConfig<
 > = {
   control: (base, state) => ({
     ...base,
-    backgroundColor: "var(--text)",
-    border: "none",
-    borderRadius: "20px",
-    width: "240px",
-    minHeight: "43px",
-    fontSize: "16px",
+    backgroundColor: 'var(--text)',
+    border: 'none',
+    borderRadius: '20px',
+    width: '240px',
+    minHeight: '43px',
+    fontSize: '16px',
     boxShadow: state.isFocused
-      ? "0 0 6px color-mix(in srgb, var(--container-bg), var(--text) 90%)"
-      : "none",
-    cursor: "pointer",
+      ? '0 0 6px color-mix(in srgb, var(--container-bg), var(--text) 90%)'
+      : 'none',
+    cursor: 'pointer',
   }),
   valueContainer: (base) => ({
     ...base,
-    padding: "0 10px",
+    padding: '0 10px',
   }),
   singleValue: (base) => ({
     ...base,
-    color: "black",
+    color: 'black',
   }),
   input: (base) => ({
     ...base,
-    color: "black",
+    color: 'black',
   }),
   placeholder: (base) => ({
     ...base,
-    color: "#777",
+    color: '#777',
   }),
   menu: (base) => ({
     ...base,
-    backgroundColor: "var(--text)",
-    borderRadius: "10px",
-    overflow: "hidden",
+    backgroundColor: 'var(--text)',
+    borderRadius: '10px',
+    overflow: 'hidden',
   }),
   option: (base, state) => ({
     ...base,
     backgroundColor: state.isSelected
-      ? "var(--container-bg)"
+      ? 'var(--container-bg)'
       : state.isFocused
-        ? "#e5e5e5"
-        : "transparent",
-    color: state.isSelected ? "var(--text)" : "black",
-    cursor: "pointer",
-    fontSize: "16px",
+        ? '#e5e5e5'
+        : 'transparent',
+    color: state.isSelected ? 'var(--text)' : 'black',
+    cursor: 'pointer',
+    fontSize: '16px',
   }),
   indicatorSeparator: () => ({
-    display: "none",
+    display: 'none',
   }),
   dropdownIndicator: (base) => ({
     ...base,
-    color: "black",
-    "&:hover": {
-      color: "black",
+    color: 'black',
+    '&:hover': {
+      color: 'black',
     },
   }),
-};
+}
