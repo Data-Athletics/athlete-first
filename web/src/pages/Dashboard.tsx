@@ -29,7 +29,7 @@ const METRIC_DEFINITIONS = [
     key: 'skinTempDelta',
     categoryLabel: 'Skin temperature',
     title: 'Skin Temperature Delta',
-    unit: 'unitless',
+    unit: 'unit-less',
     description:
       "Today's median skin temperature compared with the athlete's median over the previous seven days.",
     type: 'text',
@@ -431,9 +431,7 @@ const Dashboard: React.FC = () => {
                             <div className="aggregate-metric-group-heading">
                               <div>
                                 <h2>{definition.title}</h2>
-                                {definition.unit && (
-                                  <p>({definition.unit})</p>
-                                )}
+                                {definition.unit && <p>({definition.unit})</p>}
                               </div>
                               <span>
                                 {allPlayerMetrics.length} player
