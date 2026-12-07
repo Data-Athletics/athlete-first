@@ -74,7 +74,9 @@ export function BiometricsProvider({ children }: { children: ReactNode }) {
     return data.hrv
   }
 
-  const fetchSkinTempDelta = async (user_id: number): Promise<number | null> => {
+  const fetchSkinTempDelta = async (
+    user_id: number
+  ): Promise<number | null> => {
     const { data } = await api.get<SkinTempDeltaResponse>(
       `/biometrics/${user_id}/skin-temp-delta`
     )
